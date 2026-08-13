@@ -138,9 +138,49 @@
     .kpi-row{ grid-template-columns:repeat(2,1fr); }
     .two-col{ grid-template-columns:1fr; }
   }
+
+  /* Login screen */
+  #loginScreen{
+    position:fixed; inset:0; background:var(--navy);
+    display:flex; align-items:center; justify-content:center; z-index:200;
+  }
+  .login-card{
+    background:#fff; border-radius:14px; padding:32px 30px; width:340px;
+  }
+  .login-brand{ display:flex; align-items:center; gap:10px; margin-bottom:22px; }
+  .login-card h3{ font-size:16px; margin-bottom:4px; }
+  .login-card p.sub{ font-size:12px; color:var(--ink-soft); margin-bottom:20px; }
+  .login-card .field label{ display:block; font-size:12px; color:var(--ink-soft); margin-bottom:5px; }
+  .login-card .field input{ width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:7px; margin-bottom:14px; }
+  .login-card .btn.primary{ width:100%; justify-content:center; padding:10px; }
+  .login-error{ font-size:12px; color:var(--red-deep); margin-bottom:10px; display:none; }
+  .logout-link{ background:none; border:none; color:#8792A3; font-size:11px; cursor:pointer; text-decoration:underline; padding:0; margin-top:6px; }
 </style>
 </head>
 <body>
+
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-mark">S</div>
+      <div class="brand-text" style="color:var(--ink);">Monitor Lapangan<span style="color:var(--ink-soft);">Sensus &amp; Survei</span></div>
+    </div>
+    <h3>Masuk ke dashboard</h3>
+    <p class="sub">Masukkan username dan password untuk melanjutkan.</p>
+    <div class="login-error" id="loginError">Username atau password salah.</div>
+    <form id="loginForm">
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="loginUser" autocomplete="username" autofocus>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="loginPass" autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn primary">Masuk</button>
+    </form>
+  </div>
+</div>
 
 <aside>
   <div class="brand">
@@ -153,7 +193,10 @@
     <a href="#petugas">Petugas</a>
     <a href="#kelengkapan">Kelengkapan Dokumen</a>
   </nav>
-  <div class="side-foot" id="lastSync">Belum tersambung ke data.</div>
+  <div class="side-foot">
+    <div id="lastSync">Belum tersambung ke data.</div>
+    <button class="logout-link" id="logoutBtn">Keluar</button>
+  </div>
 </aside>
 
 <main>
@@ -185,7 +228,7 @@
     <h3>Sambungkan ke Google Sheet</h3>
     <div class="field">
       <label>URL Web App (dari deploy Apps Script)</label>
-      <input type="text" id="apiUrlInput" placeholder="https://script.google.com/macros/s/AKfycbzYVl2yfYeO8yLRw997ZDZEWTnQYDYTsVhU6VgSz2IKa1ll8quaAYcvnMjRgSZHBX6gnw/exec">
+      <input type="text" id="apiUrlInput" placeholder="https://script.google.com/macros/s/xxx/exec">
     </div>
     <div class="modal-actions">
       <button class="btn" id="cancelSettings">Batal</button>
@@ -208,12 +251,47 @@
 </div>
 
 <script>
+const LOGIN_USER = 'bps1900';
+const LOGIN_PASS = 'bps190';
+
 let API_URL = localStorage.getItem('sensusApiUrl') || '';
 let RAW = [];
 let chartRef = null;
 
 const $ = (sel) => document.querySelector(sel);
 const fmt = (n) => Number(n || 0).toLocaleString('id-ID');
+
+// --- Login gate ---
+function showLogin(){
+  document.getElementById('loginScreen').style.display = 'flex';
+}
+function hideLogin(){
+  document.getElementById('loginScreen').style.display = 'none';
+}
+if(localStorage.getItem('sensusLoggedIn') === 'true'){
+  hideLogin();
+} else {
+  showLogin();
+}
+
+document.getElementById('loginForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const user = document.getElementById('loginUser').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  if(user === LOGIN_USER && pass === LOGIN_PASS){
+    localStorage.setItem('sensusLoggedIn', 'true');
+    document.getElementById('loginError').style.display = 'none';
+    document.getElementById('loginForm').reset();
+    hideLogin();
+  } else {
+    document.getElementById('loginError').style.display = 'block';
+  }
+});
+
+document.getElementById('logoutBtn').onclick = () => {
+  localStorage.removeItem('sensusLoggedIn');
+  showLogin();
+};
 
 document.getElementById('apiUrlInput').value = API_URL;
 

@@ -61,6 +61,17 @@ Dashboard statis untuk memantau progres entri, kelengkapan dokumen, dan capaian 
 
 URL ini tersimpan di browser (localStorage) masing-masing pengguna, jadi setiap orang yang membuka dashboard perlu memasukkan URL yang sama sekali (cukup sekali per browser).
 
+## Login
+
+Dashboard sekarang meminta username & password sebelum bisa dilihat:
+
+- Username: `bps1900`
+- Password: `bps190`
+
+Login diperiksa langsung di `index.html` (client-side) dan status login disimpan di `localStorage` browser (jadi tidak perlu login ulang tiap buka, sampai klik **Keluar** di sidebar).
+
+**Catatan penting:** karena ini website statis tanpa server sendiri, kredensial di atas ada di dalam kode `index.html` dan bisa dilihat siapa pun lewat "View Page Source". Login ini hanya mencegah orang iseng melihat sekilas, **bukan** proteksi keamanan yang kuat. Data mentah (lewat `API_URL`) tetap bisa diakses langsung kalau seseorang tahu URL Web App Apps Script-nya — lihat bagian "Catatan keamanan" di bawah untuk opsi memperkuatnya (misalnya tambah cek token rahasia di `Code.gs`).
+
 ## Fitur
 
 - **Ringkasan** — total target, realisasi, dokumen lengkap, dan persentase capaian keseluruhan.
